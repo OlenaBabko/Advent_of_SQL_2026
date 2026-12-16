@@ -25,3 +25,19 @@ LIMIT 3;
 
 
 
+
+
+
+--______________________
+-- DuckDB trick:
+-- count_if(NOT passed_qc) counts the failures;
+-- avg(passed_qc::INTEGER) would give the pass rate directly.
+SELECT e.name AS elf,
+       count(*) AS builds,
+       count_if(NOT b.passed_qc) AS failed
+FROM builds b
+JOIN elves e ON e.id = b.elf_id
+GROUP BY ALL
+HAVING builds >= 20
+ORDER BY failed / builds DESC, elf
+LIMIT 3;
