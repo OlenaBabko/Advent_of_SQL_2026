@@ -37,3 +37,23 @@ WITH RECURSIVE level_cte AS (
 SELECT name, level
 FROM level_cte
 ORDER BY level ASC;
+
+
+
+
+--___________________
+-- Given solution to think about
+WITH RECURSIVE up AS (
+  SELECT manager_id AS id, 1 AS level, [name] AS path
+  FROM elves
+  WHERE name = 'Holly Frostwhistle'
+  UNION ALL
+  SELECT e.manager_id, up.level + 1, list_append(up.path, e.name)
+  FROM up
+  JOIN elves e ON e.id = up.id
+  WHERE e.manager_id IS NOT NULL
+)
+SELECT e.name, up.level
+FROM up
+JOIN elves e ON e.id = up.id
+ORDER BY up.level;
