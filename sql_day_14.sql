@@ -23,3 +23,17 @@ JOIN list_cte AS l
   ON t.id  = l.terminal
 ORDER BY l.entries DESC, terminal ASC;
 
+
+
+
+
+--_______________
+-- Given solution to think about
+SELECT l.terminal, 
+  t.location, 
+  count(*) AS entries
+FROM nice_list_log l
+JOIN terminals t ON t.id = l.terminal
+WHERE hour(l.logged_at) < 5
+GROUP BY ALL
+ORDER BY entries DESC, l.terminal;
