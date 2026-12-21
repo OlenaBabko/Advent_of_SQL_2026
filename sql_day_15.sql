@@ -28,3 +28,19 @@ SELECT day,
 FROM avg_cte 
 WHERE day >= '2026-11-24' AND day <= '2026-11-30' 
 ORDER BY day ASC;
+
+
+
+
+
+
+
+--_________
+-- Solution to think about
+SELECT baked_at::DATE AS day,
+       sum(cookies) AS cookies,
+       avg(sum(cookies)) OVER (ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS avg_3d
+FROM cookie_batches
+GROUP BY day
+QUALIFY day >= DATE '2026-11-24'
+ORDER BY day;
