@@ -17,3 +17,18 @@ WHERE
   AND EXTRACT(MONTH FROM swiped_at) = 11
 GROUP BY elf_id
 ORDER BY nights DESC, elf ASC;
+
+
+
+
+--_________
+-- Solution
+SELECT e.name AS elf, 
+  count(DISTINCT s.swiped_at::DATE) AS nights
+FROM door_swipes s
+JOIN elves e ON e.id = s.elf_id
+WHERE s.door = 'Logistics Bay' 
+  AND s.direction = 'in' 
+  AND hour(s.swiped_at) < 5
+GROUP BY ALL
+ORDER BY nights DESC, elf;
