@@ -38,3 +38,30 @@ HAVING
   FROM edit_nights_cte
 )
 ORDER BY elf ASC;
+
+
+
+
+
+
+
+
+
+--_________
+-- Solution to think about
+WITH edit_nights AS (
+  SELECT list(DISTINCT logged_at::DATE) AS nights
+  FROM nice_list_log
+  WHERE terminal = 'LOGI-07' AND hour(logged_at) < 5
+), present AS (
+  SELECT elf_id, list(DISTINCT swiped_at::DATE) AS nights
+  FROM door_swipes
+  WHERE door = 'Logistics Bay' AND direction = 'in' AND hour(swiped_at) < 5
+  GROUP BY ALL
+)
+SELECT e.name AS elf
+FROM present p
+CROSS JOIN edit_nights n
+JOIN elves e ON e.id = p.elf_id
+WHERE list_has_all(p.nights, n.nights)
+ORDER BY elf;
