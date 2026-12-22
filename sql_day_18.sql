@@ -61,3 +61,28 @@ WHERE
 GROUP BY e.id,e.name  
 ORDER BY entries DESC, elf ASC;
 
+
+
+
+
+
+
+
+--_________
+-- Solution
+WITH edits AS (
+  SELECT id, logged_at
+  FROM nice_list_log
+  WHERE terminal = 'LOGI-07' AND hour(logged_at) < 5
+), pairs AS (
+  SELECT e.id AS entry_id, e.logged_at, x.elf_id
+  FROM edits e
+  CROSS JOIN (SELECT DISTINCT elf_id FROM door_swipes) x
+)
+SELECT el.name AS elf, count(*) AS entries
+FROM pairs p
+ASOF JOIN door_swipes s ON s.elf_id = p.elf_id AND s.swiped_at <= p.logged_at
+JOIN elves el ON el.id = p.elf_id
+WHERE s.door = 'Logistics Bay' AND s.direction = 'in'
+GROUP BY ALL
+ORDER BY entries DESC, elf;
