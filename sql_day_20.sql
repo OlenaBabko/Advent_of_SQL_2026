@@ -20,3 +20,19 @@ FROM reindeer AS r
 JOIN flown_cte AS f
   ON r.id = f.reindeer_id
 
+
+
+
+
+
+
+-- OR:
+SELECT
+  SUM(max_load_kg) AS capacity_kg
+FROM reindeer
+WHERE id IN (
+  SELECT reindeer_id
+  FROM flights
+  WHERE flown_on >= '2026-11-26'
+)
+
