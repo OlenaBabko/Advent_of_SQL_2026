@@ -52,3 +52,29 @@ WHERE
   
 ORDER BY version;
 
+
+
+
+
+
+
+--_________
+-- Solution to think about
+WITH scores AS (
+  SELECT child_id,
+         sum(points) AS recorded,
+         coalesce(sum(points) FILTER (NOT (terminal = 'LOGI-07' AND hour(logged_at) < 5)), 0) AS true_score
+  FROM nice_list_log
+  GROUP BY ALL
+), gifts AS (
+  SELECT w.child_id, sum(t.weight_g) AS grams
+  FROM wishes w
+  JOIN toys t ON t.id = w.toy_id
+  GROUP BY ALL
+), loads AS (
+  SELECT sum(grams) FILTER (recorded >= 0) / 1000 AS "recorded",
+         sum(grams) FILTER (true_score >= 0) / 1000 AS "true"
+  FROM scores JOIN gifts USING (child_id)
+)
+UNPIVOT loads ON "recorded", "true" INTO NAME version VALUE load_kg
+ORDER BY version;
